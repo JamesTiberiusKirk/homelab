@@ -49,7 +49,9 @@ base:
     lldap:
       image: lldap/lldap:stable
       port: 17170
-      healthcheck: /app/lldap healthcheck
+      health:
+        exec:
+          cmd: /app/lldap healthcheck
       env:
         TZ: Europe/London
         LLDAP_JWT_SECRET: ${{ params.auth.lldap_jwt_secret }}
