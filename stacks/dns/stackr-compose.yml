@@ -19,8 +19,7 @@ base:
       published_ports:
         - 53:53/udp
         - 53:53
-      health:
-        exec:
-          cmd: /app/blocky healthcheck
+      # No health: block. stackr runs exec checks through /bin/sh and this image has
+      # no shell; the image's own HEALTHCHECK (/app/blocky healthcheck) applies.
       files:
         - stacks/dns/blocky.yml:/app/config.yml
