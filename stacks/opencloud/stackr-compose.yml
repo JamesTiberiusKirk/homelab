@@ -7,7 +7,7 @@ params:
         type: secret
 environments:
   prod:
-    branch: main
+    branch: master
     auto: false
     locked: true
     tiles:
