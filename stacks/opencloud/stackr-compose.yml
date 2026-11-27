@@ -39,7 +39,8 @@ environments:
           PROXY_ROLE_ASSIGNMENT_OIDC_CLAIM: groups
           GRAPH_ASSIGN_DEFAULT_USER_ROLE: "false"
           WEB_OIDC_SCOPE: openid profile email groups
-          WEBFINGER_WEB_OIDC_CLIENT_SCOPES: openid profile email groups offline_access
+          # Scopes every OpenCloud client asks for (web, phone, desktop): groups carries the role.
+          OC_OIDC_CLIENT_SCOPES: openid,profile,email,groups,offline_access
           PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud-csp.yaml
         files:
           - stacks/opencloud/csp.yaml:/etc/opencloud-csp.yaml
