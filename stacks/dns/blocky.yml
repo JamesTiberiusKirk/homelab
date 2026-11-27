@@ -1,0 +1,50 @@
+# Blocky: the LAN DNS. Replaces Pi-hole. Docs: https://0xerr0r.github.io/blocky/latest/configuration/
+upstreams:
+  strategy: parallel_best
+  timeout: 2s
+  groups:
+    default:
+      - tcp-tls:1.1.1.1:853
+      - tcp-tls:9.9.9.9:853
+      # plain UDP fallback instead of DoT:
+      # - 1.1.1.1
+      # - 9.9.9.9
+
+customDNS:
+  # vulpe.dev and every subdomain (a.b.vulpe.dev) get this A record
+  mapping:
+    vulpe.dev: 192.168.1.103
+  # default true: AAAA for mapped names returns empty, not forwarded upstream
+  filterUnmappedTypes: true
+
+blocking:
+  denylists:
+    ads:
+      - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
+  clientGroupsBlock:
+    default:
+      - ads
+  blockType: zeroIp
+  loading:
+    # fast = start immediately, load lists in background
+    strategy: fast
+    refreshPeriod: 24h
+    downloads:
+      timeout: 60s
+      attempts: 3
+      cooldown: 10s
+
+caching:
+  minTime: 5m
+  maxTime: 30m
+  cacheTimeNegative: 30m
+  prefetching: true
+  prefetchExpires: 2h
+  prefetchThreshold: 5
+
+ports:
+  dns: 53
+  http: 4000
+
+log:
+  level: info

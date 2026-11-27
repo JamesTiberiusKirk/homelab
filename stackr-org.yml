@@ -41,6 +41,8 @@ stacks:
     path: stacks/immich/stackr-compose.yml
   opencloud:
     path: stacks/opencloud/stackr-compose.yml
+  dns:
+    path: stacks/dns/stackr-compose.yml
   # Huginn keeps its stack file in its own repo, next to the code it builds.
   huginn:
     repo: FyrmForge/huginn

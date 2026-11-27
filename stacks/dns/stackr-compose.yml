@@ -1,0 +1,26 @@
+version: 1
+stack: dns
+
+environments:
+  prod:
+    branch: master
+    auto: false
+
+# The LAN DNS server (Blocky), replacing Pi-hole. The router hands out
+# home-ct (192.168.1.104) as DNS. vulpe.dev and everything under it answer
+# 192.168.1.103 (the controller, where traffic comes in), so LAN traffic
+# skips the router's hairpin. Port 53 on the node needs an admin's host grant.
+
+base:
+  tiles:
+    blocky:
+      image: ghcr.io/0xerr0r/blocky:v0.37.0
+      port: 4000                 # Blocky's http API (pause blocking, flush cache)
+      published_ports:
+        - 53:53/udp
+        - 53:53
+      health:
+        exec:
+          cmd: /app/blocky healthcheck
+      files:
+        - stacks/dns/blocky.yml:/app/config.yml
