@@ -1,0 +1,37 @@
+version: 1
+stack: opencloud
+params:
+  opencloud:
+    prod:
+      IDM_ADMIN_PASSWORD:
+        type: secret
+environments:
+  prod:
+    branch: main
+    auto: false
+    locked: true
+    tiles:
+      opencloud:
+        image: opencloudeu/opencloud-rolling:latest
+        port: 9200
+        volumes:
+          - opencloud-config:/etc/opencloud
+          - share:opencloud:/var/lib/opencloud
+        env:
+          OC_INSECURE: "false"
+          OC_URL: ${{ self.public_url }}
+          PROXY_HTTP_ADDR: 0.0.0.0:${{ self.port }}
+          PROXY_TLS: "false"
+        domains:
+          - host: files.vulpe.dev
+      opencloud-init:
+        type: function
+        image: opencloudeu/opencloud-rolling:latest
+        command: init   # once only; it refuses when /etc/opencloud/opencloud.yaml exists
+        volumes:
+          - opencloud-config:/etc/opencloud
+        env:
+          IDM_ADMIN_PASSWORD: ${{ params.opencloud.IDM_ADMIN_PASSWORD }}
+          OC_INSECURE: "false"
+    volumes:
+      opencloud-config: {}

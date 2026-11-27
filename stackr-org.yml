@@ -22,6 +22,10 @@ shares:
     kind: nfs
     source: 192.168.1.102:/mnt/tank/apps/immich
     options: nfsvers=4.2
+  opencloud:
+    kind: nfs
+    source: 192.168.1.102:/mnt/tank/apps/opencloud
+    options: nfsvers=4.2,actimeo=0   # OpenCloud wants noac; stackr does not allow it yet
 
 # One file per stack. In this repo unless the entry names another.
 stacks:
@@ -35,6 +39,8 @@ stacks:
     path: stacks/dashy/stackr-compose.yml
   immich:
     path: stacks/immich/stackr-compose.yml
+  opencloud:
+    path: stacks/opencloud/stackr-compose.yml
   # Huginn keeps its stack file in its own repo, next to the code it builds.
   huginn:
     repo: FyrmForge/huginn
