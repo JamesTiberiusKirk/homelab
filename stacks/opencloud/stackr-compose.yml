@@ -22,6 +22,27 @@ environments:
           OC_URL: ${{ self.public_url }}
           PROXY_HTTP_ADDR: 0.0.0.0:${{ self.port }}
           PROXY_TLS: "false"
+          # Login through Authelia (auth.vulpe.dev); OpenCloud's own IdP is off.
+          OC_OIDC_ISSUER: https://auth.vulpe.dev
+          OC_EXCLUDE_RUN_SERVICES: idp
+          PROXY_OIDC_ACCESS_TOKEN_VERIFY_METHOD: jwt
+          PROXY_OIDC_REWRITE_WELLKNOWN: "true"
+          PROXY_AUTOPROVISION_ACCOUNTS: "true"
+          PROXY_AUTOPROVISION_CLAIM_USERNAME: preferred_username
+          PROXY_AUTOPROVISION_CLAIM_EMAIL: email
+          PROXY_AUTOPROVISION_CLAIM_DISPLAYNAME: name
+          PROXY_AUTOPROVISION_CLAIM_GROUPS: groups
+          PROXY_USER_OIDC_CLAIM: preferred_username
+          PROXY_USER_CS3_CLAIM: username
+          # Roles from LLDAP groups opencloudAdmin / opencloudUser; no group, no login.
+          PROXY_ROLE_ASSIGNMENT_DRIVER: oidc
+          PROXY_ROLE_ASSIGNMENT_OIDC_CLAIM: groups
+          GRAPH_ASSIGN_DEFAULT_USER_ROLE: "false"
+          WEB_OIDC_SCOPE: openid profile email groups
+          WEBFINGER_WEB_OIDC_CLIENT_SCOPES: openid profile email groups offline_access
+          PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud-csp.yaml
+        files:
+          - stacks/opencloud/csp.yaml:/etc/opencloud-csp.yaml
         domains:
           - host: files.vulpe.dev
       opencloud-init:

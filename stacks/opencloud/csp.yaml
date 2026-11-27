@@ -1,0 +1,9 @@
+# Merged into OpenCloud's built-in CSP (PROXY_CSP_CONFIG_FILE_LOCATION): only additions here.
+# auth.vulpe.dev is the Authelia OIDC issuer; the web client talks to it from the browser.
+directives:
+  connect-src:
+    - 'https://auth.vulpe.dev'
+  frame-src:
+    - 'https://auth.vulpe.dev'
+  script-src:
+    - 'https://auth.vulpe.dev'

@@ -112,6 +112,35 @@ identity_providers:
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: none
 
+      # OpenCloud web UI. Public client (PKCE); "web" is the fixed client id OpenCloud asks for.
+      # RS256 access tokens: OpenCloud's proxy verifies them as JWTs.
+      # Roles come from the groups claim: LLDAP groups opencloudAdmin and opencloudUser.
+      - client_id: web
+        client_name: OpenCloud
+        public: true
+        authorization_policy: one_factor
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - 'https://files.{{ env "BASE_DOMAIN" }}/'
+          - 'https://files.{{ env "BASE_DOMAIN" }}/oidc-callback.html'
+          - 'https://files.{{ env "BASE_DOMAIN" }}/oidc-silent-redirect.html'
+        scopes:
+          - openid
+          - offline_access
+          - profile
+          - email
+          - groups
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+          - refresh_token
+        access_token_signed_response_alg: RS256
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: none
+
       - client_id: immich
         client_name: Immich
         client_secret: '{{ env "IMMICH_OIDC_CLIENT_SECRET_HASH" }}'
