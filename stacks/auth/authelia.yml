@@ -193,6 +193,33 @@ identity_providers:
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: none
 
+      # OpenCloud desktop app. It listens on a random local port for the login reply;
+      # loopback redirect URIs without a port match any port (RFC 8252).
+      - client_id: OpenCloudDesktop
+        client_name: OpenCloud Desktop
+        public: true
+        authorization_policy: one_factor
+        consent_mode: implicit
+        require_pkce: true
+        pkce_challenge_method: S256
+        redirect_uris:
+          - 'http://127.0.0.1'
+          - 'http://localhost'
+        scopes:
+          - openid
+          - offline_access
+          - profile
+          - email
+          - groups
+        response_types:
+          - code
+        grant_types:
+          - authorization_code
+          - refresh_token
+        access_token_signed_response_alg: RS256
+        userinfo_signed_response_alg: none
+        token_endpoint_auth_method: none
+
       - client_id: immich
         client_name: Immich
         client_secret: '{{ env "IMMICH_OIDC_CLIENT_SECRET_HASH" }}'
