@@ -9,6 +9,8 @@ appConfig:
   layout: auto
   iconSize: medium
   statusCheck: false
+  hideComponents:
+    hideSearch: true
   # OIDC against Authelia. adminGroup maps the lldap `admin` group -> dashy admin role.
   # Admin-only sections below are gated with showForKeycloakUsers.groups: [admin].
   auth:
@@ -90,10 +92,6 @@ appConfig:
     }
     .item .text, .item p { color: inherit !important; }
 
-    /* icons monochrome by default, full color on hover */
-    .item .item-icon img, .item .item-icon svg { filter: grayscale(1) brightness(1.35) !important; }
-    .item:hover .item-icon img, .item:hover .item-icon svg { filter: none !important; }
-
     /* inputs: surface bg, accent glow on focus, no ring */
     input, .search-input {
       background: #111114 !important;
@@ -125,6 +123,12 @@ sections:
       - title: Immich
         url: https://pics.vulpe.dev
         icon: hl-immich
+      - title: OpenCloud
+        url: https://files.vulpe.dev
+        icon: mdi-cloud
+      - title: Huginn
+        url: https://huginn.vulpe.dev
+        icon: mdi-bird
 
   - name: media admin
     icon: mdi-movie-cog
@@ -163,3 +167,12 @@ sections:
       - title: Authelia
         url: https://auth.vulpe.dev
         icon: hl-authelia
+      - title: Proxmox
+        url: https://vms.vulpe.dev
+        icon: hl-proxmox
+      - title: TrueNAS
+        url: https://nas.vulpe.dev
+        icon: hl-truenas
+      - title: RustFS console
+        url: https://s3-console.vulpe.dev/rustfs/console/
+        icon: mdi-bucket
