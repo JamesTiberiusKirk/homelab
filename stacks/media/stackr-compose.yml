@@ -49,6 +49,7 @@ volumes:
   radarr-config: {}
   bazarr-config: {}
   rdt-db: {}
+  transmission-config: {}
   zilean-data: {}
   configarr-repos: {}
   configarr-cfs: {}
@@ -141,6 +142,23 @@ base:
         - share:downloads:/data/downloads
       domains:
         - host: rdt.vulpe.dev
+          proxy: *sso
+
+    # A real torrent client, no VPN: peers see the home IP. No published peer
+    # port, so it only connects out to peers; slower, but no router forward.
+    transmission:
+      image: lscr.io/linuxserver/transmission:latest
+      port: 9091
+      env:
+        <<: *lsio
+        # Transmission refuses unknown Host headers: the domain for the web UI,
+        # the tile name for Sonarr and Radarr inside the stack
+        HOST_WHITELIST: transmission.vulpe.dev,transmission
+      volumes:
+        - transmission-config:/config
+        - share:downloads:/downloads
+      domains:
+        - host: transmission.vulpe.dev
           proxy: *sso
 
     # Zilean's database on the shared Postgres 18 (was its own postgres:17).

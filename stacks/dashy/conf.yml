@@ -151,6 +151,9 @@ sections:
       - title: rdt-client
         url: https://rdt.vulpe.dev
         icon: mdi-download
+      - title: Transmission
+        url: https://transmission.vulpe.dev
+        icon: hl-transmission
 
   - name: infra
     icon: mdi-server-network
