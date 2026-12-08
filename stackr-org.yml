@@ -27,6 +27,14 @@ shares:
     source: 192.168.1.102:/mnt/tank/apps/opencloud
     options: nfsvers=4.2,actimeo=0   # OpenCloud wants noac; stackr does not allow it yet
 
+# Secrets several stacks share. This one is read by Authelia and RomM.
+params:
+  oidc:
+    all:                       # this org has no tiers, so the env key is `all`
+      romm_client_secret:
+        type: secret
+        generate: 72
+
 # One file per stack. In this repo unless the entry names another.
 stacks:
   infra:

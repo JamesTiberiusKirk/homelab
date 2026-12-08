@@ -257,7 +257,8 @@ identity_providers:
       # RomM admin rights come from the LLDAP `admin` group (groups claim).
       - client_id: romm
         client_name: RomM
-        client_secret: '{{ env "ROMM_OIDC_CLIENT_SECRET_HASH" }}'
+        # stackr generates this secret (org param oidc.romm_client_secret), so Authelia gets it plain, not hashed.
+        client_secret: '$plaintext${{ env "ROMM_OIDC_CLIENT_SECRET" }}'
         public: false
         authorization_policy: one_factor
         consent_mode: implicit
