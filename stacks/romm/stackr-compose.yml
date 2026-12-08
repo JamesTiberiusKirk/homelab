@@ -1,0 +1,66 @@
+version: 1
+stack: romm
+
+environments:
+  prod:
+    branch: master
+    auto: false
+
+params:
+  romm:
+    prod:
+      # signs the login tokens; stackr makes it once
+      auth_secret_key:
+        type: secret
+        generate: 64
+
+volumes:
+  romm-resources: {}   # covers, LaunchBox dump; downloaded again if lost
+  romm-redis: {}
+
+base:
+  tiles:
+    # RomM's database on the shared Postgres. Its migration runs CREATE EXTENSION pg_trgm.
+    romm-db:
+      type: slice
+      provision_from: infra:prod:pg
+      extensions:
+        - pg_trgm
+
+    romm:
+      image: rommapp/romm:5.5.2
+      port: 8080
+      env:
+        ROMM_DB_DRIVER: postgresql
+        DB_HOST: ${{ tile.romm-db.host }}
+        DB_PORT: ${{ tile.romm-db.port }}
+        DB_NAME: ${{ tile.romm-db.database }}
+        DB_USER: ${{ tile.romm-db.user }}
+        DB_PASSWD: ${{ tile.romm-db.password }}
+        ROMM_AUTH_SECRET_KEY: ${{ params.romm.auth_secret_key }}
+        ROMM_BASE_URL: ${{ self.public_url }}
+        TZ: Europe/London
+        LAUNCHBOX_API_ENABLED: "true"
+        HASHEOUS_API_ENABLED: "true"
+        # LaunchBox matching needs its dump downloaded first
+        ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA: "true"
+        # No redis here: the image runs its own valkey on 127.0.0.1.
+      volumes:
+        - share:media/games/library:/romm/library
+        # saves, states, memory cards: must live on the NAS
+        - share:media/games/assets:/romm/assets
+        - romm-resources:/romm/resources
+        - romm-redis:/redis-data
+      files:
+        - stacks/romm/config.yml:/romm/config/config.yml
+      health:
+        http:
+          path: /api/heartbeat
+      domains:
+        # No gate: the Steam Deck plugin calls the API directly; RomM has its own login.
+        - host: games.vulpe.dev
+          proxy:
+            max_body_mb: 128      # save uploads; PS2 memory cards are 8 MB, RomM wants >= 64
+            timeouts:
+              read: 7200          # PS2 ISOs up to ~8 GB
+              write: 7200

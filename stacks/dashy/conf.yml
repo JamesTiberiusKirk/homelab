@@ -120,6 +120,9 @@ sections:
       - title: Jellyfin
         url: https://jf.vulpe.dev
         icon: hl-jellyfin
+      - title: RomM
+        url: https://games.vulpe.dev
+        icon: hl-romm
       - title: Immich
         url: https://pics.vulpe.dev
         icon: hl-immich

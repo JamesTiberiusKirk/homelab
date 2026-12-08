@@ -1,0 +1,5 @@
+# Folders roms/psp and roms/ps2 give the slugs psp and ps2.
+filesystem:
+  structure:
+    default: 'roms/{platform}/{game}'
+    firmware: 'bios/{platform}'
