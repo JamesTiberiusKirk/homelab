@@ -254,7 +254,7 @@ identity_providers:
         userinfo_signed_response_alg: none
         token_endpoint_auth_method: client_secret_basic
 
-      # RomM admin rights come from the LLDAP `admin` group (groups claim).
+      # RomM roles come from the groups claim: LLDAP groups `admin` and `games`.
       - client_id: romm
         client_name: RomM
         # stackr generates this secret (org param oidc.romm_client_secret), so Authelia gets it plain, not hashed.

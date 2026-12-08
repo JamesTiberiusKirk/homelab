@@ -44,7 +44,7 @@ base:
         HASHEOUS_API_ENABLED: "true"
         # LaunchBox matching needs its dump downloaded first
         ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA: "true"
-        # OIDC via Authelia: only the LLDAP `admin` group gets in; add OIDC_ROLE_VIEWER for others.
+        # OIDC via Authelia: LLDAP group `admin` gets admin, `games` gets a player account; no group, no login.
         # Password login stays on as the backup (DISABLE_USERPASS_LOGIN unset).
         OIDC_ENABLED: "true"
         OIDC_PROVIDER: Authelia
@@ -54,6 +54,7 @@ base:
         OIDC_SERVER_APPLICATION_URL: https://auth.vulpe.dev
         OIDC_CLAIM_ROLES: groups
         OIDC_ROLE_ADMIN: admin
+        OIDC_ROLE_VIEWER: games
         # No redis here: the image runs its own valkey on 127.0.0.1.
       volumes:
         - share:media/games/library:/romm/library
