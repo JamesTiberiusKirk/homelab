@@ -38,6 +38,8 @@ params:
         type: secret
       rustfs_oidc_client_secret_hash:
         type: secret
+      romm_oidc_client_secret_hash:
+        type: secret
 
 volumes:
   lldap-data: {}
@@ -88,6 +90,7 @@ base:
         IMMICH_OIDC_CLIENT_SECRET_HASH: ${{ params.auth.immich_oidc_client_secret_hash }}
         HUGINN_OIDC_CLIENT_SECRET_HASH: ${{ params.auth.huginn_oidc_client_secret_hash }}
         RUSTFS_OIDC_CLIENT_SECRET_HASH: ${{ params.auth.rustfs_oidc_client_secret_hash }}
+        ROMM_OIDC_CLIENT_SECRET_HASH: ${{ params.auth.romm_oidc_client_secret_hash }}
       files:
         - stacks/auth/authelia.yml:/config/configuration.yml
       volumes:

@@ -13,6 +13,9 @@ params:
       auth_secret_key:
         type: secret
         generate: 64
+      # plain secret whose hash is auth.romm_oidc_client_secret_hash; set by hand
+      oidc_client_secret:
+        type: secret
 
 volumes:
   romm-resources: {}   # covers, LaunchBox dump; downloaded again if lost
@@ -44,6 +47,16 @@ base:
         HASHEOUS_API_ENABLED: "true"
         # LaunchBox matching needs its dump downloaded first
         ENABLE_SCHEDULED_UPDATE_LAUNCHBOX_METADATA: "true"
+        # OIDC via Authelia: only the LLDAP `admin` group gets in; add OIDC_ROLE_VIEWER for others.
+        # Password login stays on as the backup (DISABLE_USERPASS_LOGIN unset).
+        OIDC_ENABLED: "true"
+        OIDC_PROVIDER: Authelia
+        OIDC_CLIENT_ID: romm
+        OIDC_CLIENT_SECRET: ${{ params.romm.oidc_client_secret }}
+        OIDC_REDIRECT_URI: ${{ self.public_url }}/api/oauth/openid
+        OIDC_SERVER_APPLICATION_URL: https://auth.vulpe.dev
+        OIDC_CLAIM_ROLES: groups
+        OIDC_ROLE_ADMIN: admin
         # No redis here: the image runs its own valkey on 127.0.0.1.
       volumes:
         - share:media/games/library:/romm/library
