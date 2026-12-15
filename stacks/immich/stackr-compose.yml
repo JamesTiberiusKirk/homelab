@@ -41,6 +41,9 @@ base:
     immich-server:
       image: ghcr.io/immich-app/immich-server:v3.4.1
       port: 2283
+      # Reach Authelia at auth.vulpe.dev, which resolves to the controller on the LAN.
+      lan:
+        - 192.168.1.103:443
       # darthvader on TrueNAS, the owner of tank/apps/immich
       user: "3000:3000"
       depends_on:

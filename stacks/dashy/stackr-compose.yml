@@ -16,6 +16,9 @@ base:
     dashy:
       image: lissy93/dashy:latest
       port: 8080
+      # Reach Authelia at auth.vulpe.dev, which resolves to the controller on the LAN.
+      lan:
+        - 192.168.1.103:443
       env:
         NODE_ENV: production
       files:
