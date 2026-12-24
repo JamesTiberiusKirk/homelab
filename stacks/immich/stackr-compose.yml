@@ -34,12 +34,12 @@ base:
       image: docker.io/valkey/valkey:8-bookworm
 
     immich-machine-learning:
-      image: ghcr.io/immich-app/immich-machine-learning:v3.4.1
+      image: ghcr.io/immich-app/immich-machine-learning:release
       volumes:
         - model-cache:/cache
 
     immich-server:
-      image: ghcr.io/immich-app/immich-server:v3.4.1
+      image: ghcr.io/immich-app/immich-server:release
       port: 2283
       # Reach Authelia at auth.vulpe.dev, which resolves to the controller on the LAN.
       lan:
