@@ -12,6 +12,8 @@ params:
       secret_key:
         type: secret
         generate: 64
+      tmdb_api_key:
+        type: secret
 
 volumes:
   onscreen-cache: {}
@@ -53,6 +55,7 @@ base:
         DATABASE_URL: ${{ tile.onscreen-db.url }}
         VALKEY_URL: redis://${{ tile.valkey.host }}:${{ tile.valkey.port }}
         SECRET_KEY: ${{ params.onscreen.secret_key }}
+        TMDB_API_KEY: ${{ params.onscreen.tmdb_api_key }}
         AUTO_MIGRATE: "true"
         ALLOW_PUBLIC_SETUP: "false"
       volumes:
