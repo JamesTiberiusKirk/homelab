@@ -89,6 +89,7 @@ base:
         HUGINN_OIDC_CLIENT_SECRET_HASH: ${{ params.auth.huginn_oidc_client_secret_hash }}
         RUSTFS_OIDC_CLIENT_SECRET_HASH: ${{ params.auth.rustfs_oidc_client_secret_hash }}
         ROMM_OIDC_CLIENT_SECRET: ${{ org.params.oidc.romm_client_secret }}
+        ONSCREEN_OIDC_CLIENT_SECRET: ${{ org.params.oidc.onscreen_client_secret }}
       files:
         - stacks/auth/authelia.yml:/config/configuration.yml
       volumes:

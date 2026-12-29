@@ -27,11 +27,14 @@ shares:
     source: 192.168.1.102:/mnt/tank/apps/opencloud
     options: nfsvers=4.2,actimeo=0   # OpenCloud wants noac; stackr does not allow it yet
 
-# Secrets several stacks share. This one is read by Authelia and RomM.
+# OIDC client secrets for Authelia and its clients.
 params:
   oidc:
     all:                       # this org has no tiers, so the env key is `all`
       romm_client_secret:
+        type: secret
+        generate: 72
+      onscreen_client_secret:
         type: secret
         generate: 72
 
@@ -41,6 +44,8 @@ stacks:
     path: stacks/infra/stackr-compose.yml
   media:
     path: stacks/media/stackr-compose.yml
+  onscreen:
+    path: stacks/onscreen/stackr-compose.yml
   auth:
     path: stacks/auth/stackr-compose.yml
   dashy:

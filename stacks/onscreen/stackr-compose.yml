@@ -1,0 +1,67 @@
+version: 1
+stack: onscreen
+
+environments:
+  prod:
+    branch: master
+    auto: false
+
+params:
+  onscreen:
+    prod:
+      secret_key:
+        type: secret
+        generate: 64
+
+volumes:
+  onscreen-cache: {}
+  onscreen-backups: {}
+
+base:
+  tiles:
+    onscreen-db:
+      type: slice
+      provision_from: infra:prod:pg
+      # The migration also installs pgcrypto as the database owner.
+      extensions:
+        - vector
+        - pg_trgm
+        - unaccent
+
+    valkey:
+      image: valkey/valkey:8-alpine
+      port: 6379
+      endpoint_protocol: tcp
+      health:
+        exec:
+          cmd: valkey-cli ping
+
+    onscreen:
+      image: ghcr.io/collinjaycock/onscreen:3.2.1
+      port: 7070
+      # Keep the image's cache owner and use the NAS media group.
+      user: "onscreen:1000"
+      devices:
+        - /dev/dri/renderD128
+      lan:
+        - 192.168.1.103:443  # auth.vulpe.dev
+      depends_on:
+        - valkey:healthy
+      env:
+        TZ: Europe/London
+        NODE_ID: onscreen
+        DATABASE_URL: ${{ tile.onscreen-db.url }}
+        VALKEY_URL: redis://${{ tile.valkey.host }}:${{ tile.valkey.port }}
+        SECRET_KEY: ${{ params.onscreen.secret_key }}
+        AUTO_MIGRATE: "true"
+        ALLOW_PUBLIC_SETUP: "false"
+      volumes:
+        - share:media/Movies:/media/Movies:ro
+        - share:media/tv_shows:/media/tv_shows:ro
+        - onscreen-cache:/var/cache/onscreen
+        - onscreen-backups:/var/backups/onscreen
+      health:
+        http:
+          path: /health/ready
+      domains:
+        - host: onscreen.vulpe.dev
