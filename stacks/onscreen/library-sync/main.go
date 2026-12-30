@@ -44,7 +44,15 @@ func video(name string) bool {
 	return false
 }
 
+func sampleClip(name string) bool {
+	stem := strings.ToLower(strings.TrimSuffix(name, filepath.Ext(name)))
+	return video(name) && (strings.HasSuffix(stem, ".sample") || strings.HasSuffix(stem, " (sample)"))
+}
+
 func include(name string) bool {
+	if sampleClip(name) {
+		return false
+	}
 	ext := filepath.Ext(name)
 	base := strings.ToLower(strings.TrimSuffix(name, ext))
 	if base == "sample" || strings.HasSuffix(base, "-sample") || strings.HasSuffix(base, "-trailer") {
@@ -227,7 +235,7 @@ func syncLibrary(source, volume, name string) error {
 		if err != nil {
 			return err
 		}
-		if d.Type()&fs.ModeSymlink == 0 || wanted[rel] != "" || !include(d.Name()) {
+		if d.Type()&fs.ModeSymlink == 0 || wanted[rel] != "" || (!include(d.Name()) && !sampleClip(d.Name())) {
 			return nil
 		}
 		target, err := root.Readlink(rel)
@@ -258,7 +266,7 @@ func syncLibrary(source, volume, name string) error {
 		if target != old {
 			return nil
 		}
-		if _, err := os.Lstat(target); !errors.Is(err, fs.ErrNotExist) {
+		if _, err := os.Lstat(target); !errors.Is(err, fs.ErrNotExist) && !(err == nil && sampleClip(d.Name())) {
 			return err
 		}
 		if _, err := os.Stat(source); err != nil {

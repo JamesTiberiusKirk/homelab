@@ -162,3 +162,35 @@ func TestOriginalAvatar(t *testing.T) {
 		t.Fatal(link, err)
 	}
 }
+
+func TestSampleLinks(t *testing.T) {
+	src, vol := t.TempDir(), t.TempDir()
+	for _, file := range []string{"Film.mkv", "Film.Sample.mkv", "Film (Sample).mp4"} {
+		filePath := filepath.Join(src, file)
+		if err := os.WriteFile(filePath, nil, 0644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(filepath.Join(vol, "Movies"), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if sampleClip(file) {
+			if err := os.Symlink(filePath, filepath.Join(vol, "Movies", file)); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if err := syncLibrary(src, vol, "Movies"); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"Film.Sample.mkv", "Film (Sample).mp4"} {
+		if _, err := os.Lstat(filepath.Join(vol, "Movies", file)); !os.IsNotExist(err) {
+			t.Fatal(file)
+		}
+		if _, err := os.Stat(filepath.Join(src, file)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !include("Sample People (2000).mkv") {
+		t.Fatal("real movie excluded")
+	}
+}
