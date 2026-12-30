@@ -54,6 +54,15 @@ func include(name string) bool {
 	return video(name)
 }
 
+// The embedded title identifies this incorrectly tagged download as film 3.
+// Scope the override to the exact source file, never to the genuine 2002 film.
+const wrongThird = "Movies/the_transporter/The Transporter (2002) {tmdb-4108} [][HDTV-1080p][AAC 2.0][x264]-mp4.mp4"
+const correctedThird = "Movies/the_transporter/Transporter 3 (2008) {tmdb-13387} - film/Transporter 3 (2008) {tmdb-13387}.mp4"
+
+func oldThirdLink() string {
+	return filepath.Join(filepath.Dir(wrongThird), strings.TrimSuffix(filepath.Base(wrongThird), ".mp4")+" - film", filepath.Base(wrongThird))
+}
+
 // Keep alternate encodes of one TMDB film together. A folder containing
 // different films needs separate poster.jpg and fanart.jpg destinations.
 func movieLayout(root *os.Root, files map[string]string, name string) map[string]string {
@@ -90,6 +99,10 @@ func movieLayout(root *os.Root, files map[string]string, name string) map[string
 	}
 	result := map[string]string{}
 	for rel, target := range files {
+		if rel == wrongThird {
+			result[correctedThird] = target
+			continue
+		}
 		dir, base := filepath.Split(rel)
 		dir = filepath.Clean(dir)
 		if split[dir] {
@@ -218,7 +231,7 @@ func syncLibrary(source, volume, name string) error {
 			return err
 		}
 		// The replacement exists before we retire a previous flat link.
-		if original[rel] == target {
+		if original[rel] == target || (rel == oldThirdLink() && wanted[correctedThird] == target) {
 			if err := root.Remove(rel); err != nil {
 				return err
 			}
@@ -234,6 +247,9 @@ func syncLibrary(source, volume, name string) error {
 			if avatarLayout(map[string]string{orig: target})[rel] == target {
 				old = target
 			}
+		}
+		if rel == correctedThird {
+			old = filepath.Join(source, strings.TrimPrefix(wrongThird, "Movies/"))
 		}
 		if target != old {
 			return nil

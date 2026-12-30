@@ -114,3 +114,32 @@ func TestAvatar(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestTransporterCorrection(t *testing.T) {
+	src, vol := t.TempDir(), t.TempDir()
+	p := filepath.Join(src, "the_transporter", filepath.Base(wrongThird))
+	if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	old := filepath.Join(vol, oldThirdLink())
+	if err := os.MkdirAll(filepath.Dir(old), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(p, old); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := syncLibrary(src, vol, "Movies"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := os.Lstat(old); !os.IsNotExist(err) {
+		t.Fatal("obsolete film link still exists")
+	}
+	if target, err := os.Readlink(filepath.Join(vol, correctedThird)); err != nil || target != p {
+		t.Fatal(target, err)
+	}
+}
