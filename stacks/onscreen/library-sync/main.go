@@ -15,8 +15,12 @@ import (
 func main() {
 	for {
 		ready := true
-		for _, name := range []string{"Movies", "tv_shows", "Anime", "Anime_Shows", "Cartoons"} {
-			if err := syncLibrary(filepath.Join("/source", name), "/media", name); err != nil {
+		for _, name := range []string{"Movies", "tv_shows", "Anime", "Anime_Shows", "Cartoons", "AvatarOriginal"} {
+			dest := name
+			if name == "AvatarOriginal" {
+				dest = "AvatarOriginal/Avatar - The Last Airbender (2005)"
+			}
+			if err := syncLibrary(filepath.Join("/source", name), "/media", dest); err != nil {
 				log.Printf("%s: %v", name, err)
 				ready = false
 			}

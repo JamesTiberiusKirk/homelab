@@ -143,3 +143,22 @@ func TestTransporterCorrection(t *testing.T) {
 		t.Fatal(target, err)
 	}
 }
+
+func TestOriginalAvatar(t *testing.T) {
+	src, vol := t.TempDir(), t.TempDir()
+	name := "AvatarOriginal/Avatar - The Last Airbender (2005)"
+	episode := "Book One - Water/Avatar - The Last Airbender - S01E01.mkv"
+	path := filepath.Join(src, episode)
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := syncLibrary(src, vol, name); err != nil {
+		t.Fatal(err)
+	}
+	if link, err := os.Readlink(filepath.Join(vol, name, episode)); err != nil || link != path {
+		t.Fatal(link, err)
+	}
+}

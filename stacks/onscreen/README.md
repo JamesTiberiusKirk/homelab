@@ -22,7 +22,7 @@ requests it. Jellyfin and the media stack need no changes.
 
 ## Library storage
 
-Both tiles mount the five NAS folders read-only under `/source`.
+Both tiles mount the six NAS folders read-only under `/source`.
 The shared `onscreen-library` volume at `/media` holds links to media,
 subtitles and audio. OnScreen writes its own artwork and metadata there.
 Keep library paths under `/media`, including optional libraries at
@@ -50,3 +50,9 @@ For the remastered Avatar cartoon, the Season 01 download labelled S01E01
 actually opens with Book Three. The Book 1 folder's 101 file has the correct
 Book One title card. Check the source files and Sonarr imports before
 retiring the temporary Book-to-season link mapping.
+
+## Avatar versions
+
+The original cartoon has its own TV library at `/media/AvatarOriginal`.
+Only `archive/Avatar - The Last Airbender` is mounted from the archive.
+Keep the remastered files in Cartoons and the live-action show in TV Shows.

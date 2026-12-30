@@ -55,6 +55,7 @@ base:
         - share:media/Anime:/source/Anime:ro
         - share:media/Anime_Shows:/source/Anime_Shows:ro
         - share:media/Cartoons:/source/Cartoons:ro
+        - "share:media/archive/Avatar - The Last Airbender:/source/AvatarOriginal:ro"
         - onscreen-library:/media
     onscreen:
       image: ghcr.io/collinjaycock/onscreen:3.2.1
@@ -84,6 +85,7 @@ base:
         - share:media/Anime:/source/Anime:ro
         - share:media/Anime_Shows:/source/Anime_Shows:ro
         - share:media/Cartoons:/source/Cartoons:ro
+        - "share:media/archive/Avatar - The Last Airbender:/source/AvatarOriginal:ro"
         - onscreen-library:/media
         - onscreen-cache:/var/cache/onscreen
         - onscreen-backups:/var/backups/onscreen
