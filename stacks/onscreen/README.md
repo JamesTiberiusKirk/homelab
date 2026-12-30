@@ -35,3 +35,18 @@ and directories remain. Check the sync logs before rescanning after an outage.
 OnScreen waits for the first complete sync at deployment.
 
 Run tests in `library-sync` with `go test main.go main_test.go`.
+
+## Before adopting OnScreen as the main server
+
+The per-film folders created by library-sync are a trial workaround.
+OnScreen stores poster.jpg and fanart.jpg beside the video, so films in
+one directory can overwrite each other's artwork. Before migrating, agree
+on a permanent one-folder-per-film layout with Radarr, account for alternate
+editions and subtitles, and verify artwork, playback and watch history after
+a rescan. Keep application metadata isolated and the NAS read-only during
+the trial. Do not reorganise the shared library as part of a sync.
+
+For the remastered Avatar cartoon, the Season 01 download labelled S01E01
+actually opens with Book Three. The Book 1 folder's 101 file has the correct
+Book One title card. Check the source files and Sonarr imports before
+retiring the temporary Book-to-season link mapping.

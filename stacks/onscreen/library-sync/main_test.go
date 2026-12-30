@@ -75,3 +75,42 @@ func TestMirror(t *testing.T) {
 		}
 	}
 }
+
+func TestSharedArtwork(t *testing.T) {
+	src, vol := t.TempDir(), t.TempDir()
+	for _, p := range []string{"Pack/A.mp4", "Pack/A.en.srt", "Loose.mkv", "Multi/A {tmdb-2}.mp4", "Multi/B {tmdb-2}.mkv"} {
+		if err := os.MkdirAll(filepath.Join(src, filepath.Dir(p)), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(src, p), nil, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func() {
+		if err := syncLibrary(src, vol, "Movies"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run()
+	if err := os.WriteFile(filepath.Join(src, "Pack/B.mp4"), nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	run()
+	run()
+	for _, p := range []string{"Pack/A - film/A.mp4", "Pack/B - film/B.mp4", "Pack/A - film/A.en.srt", "Loose - film/Loose.mkv", "Multi/B {tmdb-2}.mkv"} {
+		if _, err := os.Stat(filepath.Join(vol, "Movies", p)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := os.Lstat(filepath.Join(vol, "Movies/Pack/A.mp4")); !os.IsNotExist(err) {
+		t.Fatal("flat link still exists")
+	}
+}
+
+func TestAvatar(t *testing.T) {
+	files := map[string]string{avatar + "Book 1; Water/101 - The Boy.mp4": "first", avatar + "Season 01/Avatar S01E01.mp4": "overlap", avatar + "Book 3; Fire/301 - The Awakening.mp4": "third", avatar + "Book 3; Fire/301 - The Awakening.en.srt": "sub", avatar + "Season 03/Avatar S03E14.mp4": "unique"}
+	got := avatarLayout(files)
+	if len(got) != 4 || got[avatar+"Season 01/S01E01 - The Boy.mp4"] != "first" || got[avatar+"Season 03/S03E01 - The Awakening.mp4"] != "third" || got[avatar+"Season 03/S03E01 - The Awakening.en.srt"] != "sub" || got[avatar+"Season 03/Avatar S03E14.mp4"] != "unique" {
+		t.Fatal(got)
+	}
+}
