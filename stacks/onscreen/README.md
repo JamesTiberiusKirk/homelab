@@ -14,8 +14,24 @@ requests it. Jellyfin and the media stack need no changes.
    secret from the homelab org parameter `oidc.onscreen_client_secret`.
    Authelia has the callback `https://onscreen.vulpe.dev/api/v1/auth/oidc/callback`.
    Test in a private window before signing out of the admin account.
-4. Add movies from `/media/Movies` and TV from `/media/tv_shows`. Both are
-   read-only. Add metadata provider keys in Settings if needed.
+4. Add movies from `/media/Movies` and TV from `/media/tv_shows`. Set the
+   TMDB key in the Stackr secret `onscreen.tmdb_api_key`.
 5. Test direct play and then lower playback quality to force a transcode.
    Check the dashboard for hardware acceleration. If the render device
    is inaccessible, check the host grant and render group permissions.
+
+## Library storage
+
+Both tiles mount the five NAS folders read-only under `/source`.
+The shared `onscreen-library` volume at `/media` holds links to media,
+subtitles and audio. OnScreen writes its own artwork and metadata there.
+Keep library paths under `/media`, including optional libraries at
+`/media/Anime`, `/media/Anime_Shows` and `/media/Cartoons`.
+
+The sync runs as UID 100 and GID 1000 every five minutes. It skips hidden
+folders, samples and extras. An empty or unreadable source stops cleanup
+for that folder. Only matching stale links are removed. Local artwork
+and directories remain. Check the sync logs before rescanning after an outage.
+OnScreen waits for the first complete sync at deployment.
+
+Run tests in `library-sync` with `go test main.go main_test.go`.

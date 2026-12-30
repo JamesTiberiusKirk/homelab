@@ -17,6 +17,7 @@ params:
 
 volumes:
   onscreen-cache: {}
+  onscreen-library: {}
   onscreen-backups: {}
 
 base:
@@ -38,6 +39,23 @@ base:
         exec:
           cmd: valkey-cli ping
 
+    library-sync:
+      build:
+        context: stacks/onscreen/library-sync
+        dockerfile: stacks/onscreen/library-sync/Dockerfile
+      watch_paths:
+        - ^stacks/onscreen/library-sync/
+      health:
+        exec:
+          cmd: test -f /tmp/ready
+      # Absolute symlinks require the same source paths in both tiles.
+      volumes:
+        - share:media/Movies:/source/Movies:ro
+        - share:media/tv_shows:/source/tv_shows:ro
+        - share:media/Anime:/source/Anime:ro
+        - share:media/Anime_Shows:/source/Anime_Shows:ro
+        - share:media/Cartoons:/source/Cartoons:ro
+        - onscreen-library:/media
     onscreen:
       image: ghcr.io/collinjaycock/onscreen:3.2.1
       port: 7070
@@ -49,6 +67,7 @@ base:
         - 192.168.1.103:443  # auth.vulpe.dev
       depends_on:
         - valkey:healthy
+        - library-sync:healthy
       env:
         TZ: Europe/London
         NODE_ID: onscreen
@@ -56,11 +75,16 @@ base:
         VALKEY_URL: redis://${{ tile.valkey.host }}:${{ tile.valkey.port }}
         SECRET_KEY: ${{ params.onscreen.secret_key }}
         TMDB_API_KEY: ${{ params.onscreen.tmdb_api_key }}
+        LIBRARY_LINK_ROOTS: /source
         AUTO_MIGRATE: "true"
         ALLOW_PUBLIC_SETUP: "false"
       volumes:
-        - share:media/Movies:/media/Movies:ro
-        - share:media/tv_shows:/media/tv_shows:ro
+        - share:media/Movies:/source/Movies:ro
+        - share:media/tv_shows:/source/tv_shows:ro
+        - share:media/Anime:/source/Anime:ro
+        - share:media/Anime_Shows:/source/Anime_Shows:ro
+        - share:media/Cartoons:/source/Cartoons:ro
+        - onscreen-library:/media
         - onscreen-cache:/var/cache/onscreen
         - onscreen-backups:/var/backups/onscreen
       health:
