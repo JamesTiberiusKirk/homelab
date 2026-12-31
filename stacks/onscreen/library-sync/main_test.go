@@ -194,3 +194,35 @@ func TestSampleLinks(t *testing.T) {
 		t.Fatal("real movie excluded")
 	}
 }
+
+func TestArchiveMountMigration(t *testing.T) {
+	src, vol := t.TempDir(), t.TempDir()
+	dir := filepath.Join(vol, originalAvatar)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	for _, file := range []string{"episode.mkv", "episode.srt"} {
+		if err := os.WriteFile(filepath.Join(src, file), nil, 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	link := filepath.Join(dir, "episode.mkv")
+	if err := os.Symlink("/source/AvatarOriginal/episode.mkv", link); err != nil {
+		t.Fatal(err)
+	}
+	sub := filepath.Join(dir, "episode.srt")
+	if err := os.WriteFile(sub, []byte("local"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := syncLibrary(src, vol, originalAvatar); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := os.Readlink(link); err != nil || got != filepath.Join(src, "episode.mkv") {
+		t.Fatal(got, err)
+	}
+	if data, err := os.ReadFile(sub); err != nil || string(data) != "local" {
+		t.Fatal(string(data), err)
+	}
+}

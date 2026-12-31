@@ -50,12 +50,7 @@ base:
           cmd: test -f /tmp/ready
       # Absolute symlinks require the same source paths in both tiles.
       volumes:
-        - share:media/Movies:/source/Movies:ro
-        - share:media/tv_shows:/source/tv_shows:ro
-        - share:media/Anime:/source/Anime:ro
-        - share:media/Anime_Shows:/source/Anime_Shows:ro
-        - share:media/Cartoons:/source/Cartoons:ro
-        - "share:media/archive/Avatar - The Last Airbender:/source/AvatarOriginal:ro"
+        - share:media:/source:ro
         - onscreen-library:/media
     onscreen:
       image: ghcr.io/collinjaycock/onscreen:3.2.1
@@ -80,12 +75,7 @@ base:
         AUTO_MIGRATE: "true"
         ALLOW_PUBLIC_SETUP: "false"
       volumes:
-        - share:media/Movies:/source/Movies:ro
-        - share:media/tv_shows:/source/tv_shows:ro
-        - share:media/Anime:/source/Anime:ro
-        - share:media/Anime_Shows:/source/Anime_Shows:ro
-        - share:media/Cartoons:/source/Cartoons:ro
-        - "share:media/archive/Avatar - The Last Airbender:/source/AvatarOriginal:ro"
+        - share:media:/source:ro
         - onscreen-library:/media
         - onscreen-cache:/var/cache/onscreen
         - onscreen-backups:/var/backups/onscreen

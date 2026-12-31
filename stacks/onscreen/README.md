@@ -22,7 +22,7 @@ requests it. Jellyfin and the media stack need no changes.
 
 ## Library storage
 
-Both tiles mount the six NAS folders read-only under `/source`.
+Both tiles mount the whole media share read-only at `/source`. The sync only processes the six configured folders.
 The shared `onscreen-library` volume at `/media` holds links to media,
 subtitles and audio. OnScreen writes its own artwork and metadata there.
 Keep library paths under `/media`, including optional libraries at
@@ -54,5 +54,5 @@ retiring the temporary Book-to-season link mapping.
 ## Avatar versions
 
 The original cartoon has its own TV library at `/media/AvatarOriginal`.
-Only `archive/Avatar - The Last Airbender` is mounted from the archive.
+Only `archive/Avatar - The Last Airbender` is synced from the archive.
 Keep the remastered files in Cartoons and the live-action show in TV Shows.

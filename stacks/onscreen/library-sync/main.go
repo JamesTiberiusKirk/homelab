@@ -12,15 +12,17 @@ import (
 	"time"
 )
 
+const originalAvatar = "AvatarOriginal/Avatar - The Last Airbender (2005)"
+
 func main() {
 	for {
 		ready := true
 		for _, name := range []string{"Movies", "tv_shows", "Anime", "Anime_Shows", "Cartoons", "AvatarOriginal"} {
-			dest := name
+			dest, source := name, name
 			if name == "AvatarOriginal" {
-				dest = "AvatarOriginal/Avatar - The Last Airbender (2005)"
+				dest, source = originalAvatar, "archive/Avatar - The Last Airbender"
 			}
-			if err := syncLibrary(filepath.Join("/source", name), "/media", dest); err != nil {
+			if err := syncLibrary(filepath.Join("/source", source), "/media", dest); err != nil {
 				log.Printf("%s: %v", name, err)
 				ready = false
 			}
@@ -217,7 +219,20 @@ func syncLibrary(source, volume, name string) error {
 		}
 		err := root.Symlink(target, rel)
 		if errors.Is(err, fs.ErrExist) {
-			if rel != filepath.Join(name, strings.TrimPrefix(target, source+"/")) {
+			// Migrate only links created with the former archive mount.
+			if name == originalAvatar {
+				old := filepath.Join("/source/AvatarOriginal", strings.TrimPrefix(rel, name+"/"))
+				if actual, e := root.Readlink(rel); e == nil && actual == old {
+					if e := root.Remove(rel); e != nil {
+						return e
+					}
+					if e := root.Symlink(target, rel); e != nil {
+						return e
+					}
+					added++
+					removed++
+				}
+			} else if rel != filepath.Join(name, strings.TrimPrefix(target, source+"/")) {
 				if actual, e := root.Readlink(rel); e != nil || actual != target {
 					return fmt.Errorf("movie destination occupied: %s", rel)
 				}
